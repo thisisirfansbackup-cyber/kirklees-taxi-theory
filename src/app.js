@@ -124,6 +124,10 @@ function renderHome() {
 
   const overall = accuracy(store.progress);
   $('home-bar').style.width = `${overall.percent}%`;
+  $('home-stat').textContent =
+    overall.seen === 0
+      ? `None of the ${QUESTIONS.length} questions seen yet.`
+      : `${overall.seen} of ${QUESTIONS.length} seen · ${overall.percent}% right last time`;
 
   if (!store.testDate) {
     state.planModule = null;
