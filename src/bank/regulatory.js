@@ -398,10 +398,16 @@ export const regulatory = [
   {
     id: 'reg-34',
     key: false,
-    q: 'How does the council treat a caution?',
-    options: ['As a conviction', 'As irrelevant', 'As a warning only', 'As a civil matter'],
-    answer: 0,
-    explain: 'A caution is regarded in exactly the same way as a conviction.',
+    q: 'You accept a police caution for a motoring offence. What must you do?',
+    options: [
+      'Nothing, a caution is not a conviction',
+      'Tell the council, because cautions must be declared',
+      'Tell your operator only',
+      'Wait until your licence is renewed',
+    ],
+    answer: 1,
+    explain:
+      'Cautions, convictions, reprimands and warnings must be declared to the licensing department. The council assesses each case on its merits, and failing to declare is treated seriously.',
     source: 'POLICY',
   },
   {
