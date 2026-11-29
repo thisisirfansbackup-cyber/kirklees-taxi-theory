@@ -1,4 +1,4 @@
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = `ktt-${VERSION}`;
 
 const ASSETS = [
@@ -20,7 +20,22 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()),
+    caches
+      .open(CACHE)
+      .then((cache) =>
+        // cache: 'reload' bypasses the HTTP cache, so a new version never
+        // picks up the previous deploy's files from GitHub Pages' 10 minute
+        // cache headers.
+        Promise.all(
+          ASSETS.map((url) =>
+            fetch(new Request(url, { cache: 'reload' })).then((res) => {
+              if (!res.ok) throw new Error(`could not cache ${url}: ${res.status}`);
+              return cache.put(url, res);
+            }),
+          ),
+        ),
+      )
+      .then(() => self.skipWaiting()),
   );
 });
 
