@@ -8,6 +8,7 @@ import {
   daysBetween,
   weakFirst,
   accuracy,
+  prepareQuestion,
   PASS_PERCENT,
   MOCK_SIZE,
 } from '../src/quiz.js';
@@ -100,6 +101,21 @@ test('a paper above the pass mark still fails if one module is below it', () => 
   assert.equal(result.keyWrong.length, 0);
   assert.equal(result.byModule.equalities.percent, 50);
   assert.equal(result.passed, false, 'one weak module fails the paper');
+});
+
+test('showing a question moves the answer with its option text', () => {
+  const original = q('a', 'regulatory', 2);
+  const rightText = original.options[2];
+  const positions = new Set();
+
+  for (let seed = 1; seed <= 30; seed++) {
+    const shown = prepareQuestion(original, seeded(seed));
+    assert.deepEqual(shown.options.slice().sort(), ['a', 'b', 'c', 'd']);
+    assert.equal(shown.options[shown.answer], rightText, 'the answer index follows the text');
+    positions.add(shown.answer);
+  }
+
+  assert.ok(positions.size > 1, 'the right answer is not always in the same place');
 });
 
 test('skipped questions count as wrong', () => {

@@ -14,11 +14,26 @@ export function shuffle(list, rng = Math.random) {
 }
 
 /**
+ * The authored bank leans heavily on one option position, so every question is
+ * shuffled before it is shown. The answer index moves with its option text.
+ */
+export function prepareQuestion(question, rng = Math.random) {
+  const order = shuffle(
+    question.options.map((_, i) => i),
+    rng,
+  );
+  return {
+    ...question,
+    options: order.map((i) => question.options[i]),
+    answer: order.indexOf(question.answer),
+  };
+}
+
+/**
  * A mock is one paper across all four modules, because that is how the day
  * works: one multiple-choice test covering four module areas.
  */
-export function pickMock(bank = QUESTIONS, { size = MOCK_SIZE, rng = Math.random } = {}) {
-  const perModule = Math.floor(size / MODULE_ORDER.length);
+export function pickMock(bank = QUESTIONS, { size = MOCK_SIZE, rng = Math.random } = {}) {  const perModule = Math.floor(size / MODULE_ORDER.length);
   const picked = [];
 
   MODULE_ORDER.forEach((module) => {

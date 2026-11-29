@@ -7,6 +7,7 @@ import {
   daysBetween,
   weakFirst,
   accuracy,
+  prepareQuestion,
   PASS_PERCENT,
 } from './quiz.js';
 
@@ -174,7 +175,9 @@ function openSetup() {
 
 function startDrill(module = null) {
   const pool = module ? QUESTIONS.filter((q) => q.module === module) : QUESTIONS;
-  const queue = weakFirst(pool, store.progress).slice(0, DRILL_SIZE);
+  const queue = weakFirst(pool, store.progress)
+    .slice(0, DRILL_SIZE)
+    .map((q) => prepareQuestion(q));
   state.session = {
     mode: 'drill',
     module,
@@ -311,7 +314,7 @@ function nextDrill() {
 /* ------------------------------------------------------------------ mock */
 
 function startMock() {
-  const queue = pickMock(QUESTIONS, { size: 40 });
+  const queue = pickMock(QUESTIONS, { size: 40 }).map((q) => prepareQuestion(q));
   state.session = {
     mode: 'mock',
     queue,
