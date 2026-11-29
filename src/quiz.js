@@ -59,13 +59,19 @@ export function score(questions, responses) {
     m.percent = Math.round((m.correct / m.total) * 100);
   });
 
+  // The stricter reading of the council's rule: every module has to clear the
+  // pass mark on its own, not just the paper as a whole.
+  const everyModulePassed = Object.values(byModule).every(
+    (m) => m.correct / m.total >= PASS_PERCENT / 100,
+  );
+
   return {
     total,
     correct,
     percent,
     keyWrong,
     byModule,
-    passed: percent >= PASS_PERCENT && keyWrong.length === 0,
+    passed: percent >= PASS_PERCENT && everyModulePassed && keyWrong.length === 0,
   };
 }
 

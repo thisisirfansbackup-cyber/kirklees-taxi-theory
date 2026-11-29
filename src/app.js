@@ -434,6 +434,10 @@ function renderResult() {
   $('res-score').innerHTML = `${r.percent}<small>%</small>`;
 
   const bits = [`${r.correct} of ${r.total} right.`];
+  const weakModules = MODULE_ORDER.filter(
+    (m) => r.byModule[m] && r.byModule[m].correct / r.byModule[m].total < PASS_PERCENT / 100,
+  );
+
   if (drill) {
     bits.push('The ones you missed are now first in the queue.');
   } else if (r.passed) {
@@ -441,6 +445,11 @@ function renderResult() {
   } else if (r.percent >= PASS_PERCENT && r.keyWrong.length > 0) {
     bits.push(
       `You scored above the ${PASS_PERCENT}% mark, but a must-get-right question went the wrong way. On the real paper that is a fail for that module, whatever the total.`,
+    );
+  } else if (r.percent >= PASS_PERCENT && weakModules.length > 0) {
+    const names = weakModules.map((m) => MODULES[m].short).join(' and ');
+    bits.push(
+      `The total clears ${PASS_PERCENT}%, but each module has to clear it on its own, and ${names} did not.`,
     );
   } else {
     bits.push(`You need ${PASS_PERCENT}%. Read the explanations for what you missed, then go again.`);

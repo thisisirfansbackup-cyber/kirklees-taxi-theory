@@ -5,8 +5,8 @@ A phone-sized practice site for the Kirklees Council taxi driver theory test.
 - **Practise** — 20 questions, one at a time, with the reason and the source
   document after every answer. Questions you get wrong come back first.
 - **Mock exam** — 40 questions across all four modules, no answers until the
-  end. A wrong *key* question fails the paper whatever the score, the way the
-  real test works.
+  end. A wrong *key* question fails the paper whatever the score, and each
+  module has to clear 80% on its own, the way the real test works.
 - **Plan** — enter the test date once and the home screen counts down and names
   the module to work on this week.
 - **Offline** — a service worker caches everything, so it keeps working on a

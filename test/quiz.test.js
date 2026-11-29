@@ -79,6 +79,29 @@ test('exactly the pass mark passes, one below fails', () => {
   assert.equal(five(3).passed, false);
 });
 
+test('a paper above the pass mark still fails if one module is below it', () => {
+  // 8/10 in three modules and 5/10 in the fourth: 29/40 is 73% overall, but
+  // the point is the module rule, so use 9/10, 9/10, 9/10 and 5/10 = 80%.
+  const questions = [];
+  const responses = [];
+  ['regulatory', 'professional', 'safeguarding'].forEach((module) => {
+    for (let i = 0; i < 10; i++) {
+      questions.push(q(`${module}-${i}`, module, 0));
+      responses.push(i < 9 ? 0 : 1);
+    }
+  });
+  for (let i = 0; i < 10; i++) {
+    questions.push(q(`equalities-${i}`, 'equalities', 0));
+    responses.push(i < 5 ? 0 : 1);
+  }
+
+  const result = score(questions, responses);
+  assert.equal(result.percent, 80);
+  assert.equal(result.keyWrong.length, 0);
+  assert.equal(result.byModule.equalities.percent, 50);
+  assert.equal(result.passed, false, 'one weak module fails the paper');
+});
+
 test('skipped questions count as wrong', () => {
   const questions = [q('a', 'regulatory', 1), q('b', 'regulatory', 1)];
   const result = score(questions, [1, null]);
