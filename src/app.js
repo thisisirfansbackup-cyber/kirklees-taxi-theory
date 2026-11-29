@@ -9,6 +9,7 @@ import {
   accuracy,
   prepareQuestion,
   PASS_PERCENT,
+  MOCK_SIZE,
 } from './quiz.js';
 
 const DRILL_SIZE = 20;
@@ -70,7 +71,30 @@ function show(name) {
     if (el) el.hidden = s !== name;
   });
   document.body.classList.toggle('focus', name === 'drill' || name === 'mock');
+  stopSpeech();
   window.scrollTo(0, 0);
+
+  const heading = {
+    home: 'home-title',
+    setup: 'setup-title',
+    drill: 'drill-q',
+    mock: 'mock-q',
+    result: 'res-heading',
+    review: 'review-title',
+    progress: 'progress-title',
+  }[name];
+  const target = heading && $(heading);
+  if (target) target.focus({ preventScroll: true });
+}
+
+function stopSpeech() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function syncSaveDate() {
+  const input = $('test-date');
+  const button = $('save-date');
+  if (input && button) button.disabled = !input.value;
 }
 
 function record(id, right) {
@@ -132,7 +156,7 @@ function renderHome() {
 
   if (!store.testDate) {
     state.planModule = null;
-    $('go-drill').textContent = 'Practise 20 questions';
+    $('go-drill').textContent = `Practise ${DRILL_SIZE} questions`;
     $('home-title').textContent = 'Ready when you are';
     $('home-note').textContent =
       'Twenty questions, one at a time, with the reason after each one. Add your test date and I will point you at the right module.';
@@ -149,7 +173,7 @@ function renderHome() {
 
   if (days < 0) {
     state.planModule = null;
-    $('go-drill').textContent = 'Practise 20 questions';
+    $('go-drill').textContent = `Practise ${DRILL_SIZE} questions`;
     $('home-title').textContent = 'Your test date has passed';
     $('home-note').textContent = 'Update it in Progress and the plan will re-pace itself.';
     return;
@@ -157,8 +181,8 @@ function renderHome() {
 
   state.planModule = plan.module;
   $('go-drill').textContent = plan.module
-    ? `Practise 20 · ${MODULES[plan.module].short}`
-    : 'Practise 20 questions';
+    ? `Practise ${DRILL_SIZE} · ${MODULES[plan.module].short}`
+    : `Practise ${DRILL_SIZE} questions`;
 
   $('home-title').textContent = days === 0 ? 'Test day' : days === 1 ? 'Tomorrow' : `${days} days to go`;
   $('home-note').textContent = `Week ${stage} · ${plan.title}. ${plan.note}`;
@@ -168,6 +192,7 @@ function renderHome() {
 
 function openSetup() {
   $('test-date').value = store.testDate || '';
+  syncSaveDate();
   show('setup');
 }
 
@@ -187,13 +212,14 @@ function startDrill(module = null) {
     locked: false,
     correct: 0,
   };
-  show('drill');
   renderDrill();
+  show('drill');
 }
 
 function renderDrill() {
   const s = state.session;
   const q = s.queue[s.i];
+  stopSpeech();
 
   $('drill-count').textContent = `Question ${s.i + 1} of ${s.queue.length}`;
   $('drill-score').textContent = `${s.correct} right`;
@@ -216,6 +242,7 @@ function renderDrill() {
   });
 
   s.locked = false;
+  $('drill-q').focus({ preventScroll: true });
 }
 
 function answerDrill(chosen) {
@@ -314,7 +341,7 @@ function nextDrill() {
 /* ------------------------------------------------------------------ mock */
 
 function startMock() {
-  const queue = pickMock(QUESTIONS, { size: 40 }).map((q) => prepareQuestion(q));
+  const queue = pickMock(QUESTIONS, { size: MOCK_SIZE }).map((q) => prepareQuestion(q));
   state.session = {
     mode: 'mock',
     queue,
@@ -323,9 +350,9 @@ function startMock() {
     chosen: null,
     startedAt: Date.now(),
   };
+  renderMock();
   show('mock');
   startClock();
-  renderMock();
 }
 
 let clockTimer = null;
@@ -349,6 +376,7 @@ function renderMock() {
   const s = state.session;
   const q = s.queue[s.i];
   s.chosen = s.responses[s.i];
+  stopSpeech();
 
   $('mock-count').textContent = `Question ${s.i + 1} of ${s.queue.length}`;
   $('mock-bar').style.width = `${(s.i / s.queue.length) * 100}%`;
@@ -372,6 +400,7 @@ function renderMock() {
 
   $('mock-next').disabled = s.chosen === null;
   $('mock-next').textContent = s.i === s.queue.length - 1 ? 'Finish and see the score' : 'Next question';
+  $('mock-q').focus({ preventScroll: true });
 }
 
 function chooseMock(i) {
@@ -431,39 +460,49 @@ function renderResult() {
     verdict.hidden = false;
     verdict.className = `verdict-big ${r.passed ? 'pass' : 'fail'}`;
     verdict.textContent = r.passed ? 'Pass' : 'Fail';
-    $('res-meta').textContent = 'Mock exam';
+    $('res-meta').textContent = `${r.passedModules} of ${r.moduleCount} modules passed`;
   }
 
   $('res-score').innerHTML = `${r.percent}<small>%</small>`;
 
+  const failed = MODULE_ORDER.filter((m) => r.byModule[m] && !r.byModule[m].passed);
   const bits = [`${r.correct} of ${r.total} right.`];
-  const weakModules = MODULE_ORDER.filter(
-    (m) => r.byModule[m] && r.byModule[m].correct / r.byModule[m].total < PASS_PERCENT / 100,
-  );
 
   if (drill) {
     bits.push('The ones you missed are now first in the queue.');
   } else if (r.passed) {
-    bits.push('That is the standard the real paper asks for.');
-  } else if (r.percent >= PASS_PERCENT && r.keyWrong.length > 0) {
     bits.push(
-      `You scored above the ${PASS_PERCENT}% mark, but a must-get-right question went the wrong way. On the real paper that is a fail for that module, whatever the total.`,
-    );
-  } else if (r.percent >= PASS_PERCENT && weakModules.length > 0) {
-    const names = weakModules.map((m) => MODULES[m].short).join(' and ');
-    bits.push(
-      `The total clears ${PASS_PERCENT}%, but each module has to clear it on its own, and ${names} did not.`,
+      `Every module cleared ${PASS_PERCENT}% with no must-get-right question wrong. That is the standard the real paper asks for.`,
     );
   } else {
-    bits.push(`You need ${PASS_PERCENT}%. Read the explanations for what you missed, then go again.`);
+    const reasons = failed.map((m) => {
+      const mod = r.byModule[m];
+      const name = MODULES[m].short;
+      if (mod.keyWrong.length > 0) {
+        return `${name} had a must-get-right question wrong`;
+      }
+      return `${name} was ${mod.percent}%`;
+    });
+    const list =
+      reasons.length > 1
+        ? `${reasons.slice(0, -1).join(', ')} and ${reasons[reasons.length - 1]}`
+        : reasons[0];
+    bits.push(
+      `Each module is marked on its own and has to reach ${PASS_PERCENT}%. ${list}. Read the explanations for those, then go again.`,
+    );
   }
   $('res-message').textContent = bits.join(' ');
+
+  // Screen readers hear the same summary as the eye.
+  $('res-heading').textContent = drill
+    ? `Practice session: ${r.percent} per cent, ${r.correct} of ${r.total} right`
+    : `Mock exam: ${r.passed ? 'pass' : 'fail'}, ${r.percent} per cent, ${r.passedModules} of ${r.moduleCount} modules passed`;
 
   const mods = $('res-modules');
   mods.replaceChildren();
   const head = document.createElement('p');
   head.className = 'kicker';
-  head.textContent = 'By module';
+  head.textContent = drill ? 'By module' : 'Each module, marked on its own';
   mods.append(head);
 
   MODULE_ORDER.forEach((module) => {
@@ -475,12 +514,20 @@ function renderResult() {
       <div class="top-line"><span></span><span class="val"></span></div>
       <div class="bar"><i></i></div>`;
     row.querySelector('.top-line span').textContent = MODULES[module].short;
-    row.querySelector('.val').textContent = `${m.percent}%`;
+
+    const val = row.querySelector('.val');
+    if (drill) {
+      val.textContent = `${m.percent}%`;
+    } else {
+      val.textContent = `${m.percent}% · ${m.passed ? 'pass' : 'fail'}`;
+      val.style.color = m.passed ? 'var(--good)' : 'var(--bad)';
+    }
+
     const fill = row.querySelector('.bar i');
     fill.style.width = `${m.percent}%`;
     fill.style.background = drill
       ? 'var(--accent)'
-      : m.percent >= 80
+      : m.passed
         ? 'var(--good)'
         : 'var(--bad)';
     mods.append(row);
@@ -592,7 +639,8 @@ function renderProgress() {
     row.className = 'mod-row';
     row.innerHTML = `<div class="top-line"><span></span><span class="val"></span></div><div class="bar"><i></i></div>`;
     row.querySelector('.top-line span').textContent = MODULES[module].short;
-    row.querySelector('.val').textContent = `${right}/${seenPool.length} right`;
+    row.querySelector('.val').textContent =
+      seenPool.length === 0 ? 'not started' : `${right}/${seenPool.length} right`;
     const fill = row.querySelector('.bar i');
     fill.style.width = `${pct}%`;
     fill.style.background = pct >= 80 ? 'var(--good)' : 'var(--accent)';
@@ -661,8 +709,15 @@ function wire() {
     show('progress');
   });
 
-  $('save-date').addEventListener('click', () => {
-    const value = $('test-date').value;
+  $('go-mock').textContent = `Mock exam · ${MOCK_SIZE} questions`;
+
+  const dateInput = $('test-date');
+  const saveButton = $('save-date');
+  dateInput.addEventListener('input', syncSaveDate);
+  syncSaveDate();
+
+  saveButton.addEventListener('click', () => {
+    const value = dateInput.value;
     if (!value) return;
     store.testDate = value;
     save();
@@ -719,9 +774,6 @@ function wire() {
       const idx = Number(e.key) - 1;
       const btn = $('drill-options').children[idx];
       if (btn) btn.click();
-    }
-    if (state.screen === 'drill' && e.key === 'Enter' && !$('drill-next').hidden) {
-      nextDrill();
     }
   });
 }

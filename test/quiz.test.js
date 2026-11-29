@@ -132,8 +132,37 @@ test('the result breaks down by module', () => {
     q('c', 'safeguarding', 1),
   ];
   const result = score(questions, [1, 0, 1]);
-  assert.deepEqual(result.byModule.regulatory, { correct: 1, total: 2, percent: 50 });
-  assert.deepEqual(result.byModule.safeguarding, { correct: 1, total: 1, percent: 100 });
+  assert.deepEqual(result.byModule.regulatory, {
+    correct: 1,
+    total: 2,
+    percent: 50,
+    keyWrong: [],
+    passed: false,
+  });
+  assert.deepEqual(result.byModule.safeguarding, {
+    correct: 1,
+    total: 1,
+    percent: 100,
+    keyWrong: [],
+    passed: true,
+  });
+  assert.equal(result.passedModules, 1);
+  assert.equal(result.moduleCount, 2);
+});
+
+test('a key miss fails only its own module', () => {
+  const questions = [
+    q('reg-key', 'regulatory', 0, true),
+    q('reg-2', 'regulatory', 0),
+    q('saf-1', 'safeguarding', 0),
+  ];
+  const result = score(questions, [1, 0, 0]);
+  assert.equal(result.percent, 67);
+  assert.deepEqual(result.byModule.regulatory.keyWrong, ['reg-key']);
+  assert.equal(result.byModule.regulatory.passed, false);
+  assert.equal(result.byModule.safeguarding.passed, true);
+  assert.equal(result.passedModules, 1);
+  assert.equal(result.passed, false);
 });
 
 test('an empty paper does not explode', () => {

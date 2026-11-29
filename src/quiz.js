@@ -33,7 +33,8 @@ export function prepareQuestion(question, rng = Math.random) {
  * A mock is one paper across all four modules, because that is how the day
  * works: one multiple-choice test covering four module areas.
  */
-export function pickMock(bank = QUESTIONS, { size = MOCK_SIZE, rng = Math.random } = {}) {  const perModule = Math.floor(size / MODULE_ORDER.length);
+export function pickMock(bank = QUESTIONS, { size = MOCK_SIZE, rng = Math.random } = {}) {
+  const perModule = Math.floor(size / MODULE_ORDER.length);
   const picked = [];
 
   MODULE_ORDER.forEach((module) => {
@@ -49,7 +50,10 @@ export function pickMock(bank = QUESTIONS, { size = MOCK_SIZE, rng = Math.random
 
 /**
  * responses[i] is the chosen option index for questions[i], or null if skipped.
- * A wrong key question fails the paper whatever the score.
+ *
+ * Each module is marked as its own test, the way the real day works: it passes
+ * at 80% and only if none of its own key questions went the wrong way. The
+ * paper passes when every module passes.
  */
 export function score(questions, responses) {
   const byModule = {};
@@ -60,11 +64,15 @@ export function score(questions, responses) {
     const chosen = responses[i];
     const right = chosen === q.answer;
     if (right) correct += 1;
-    if (!right && q.key) keyWrong.push(q.id);
 
-    if (!byModule[q.module]) byModule[q.module] = { correct: 0, total: 0 };
-    byModule[q.module].total += 1;
-    if (right) byModule[q.module].correct += 1;
+    if (!byModule[q.module]) byModule[q.module] = { correct: 0, total: 0, keyWrong: [] };
+    const m = byModule[q.module];
+    m.total += 1;
+    if (right) m.correct += 1;
+    else if (q.key) {
+      keyWrong.push(q.id);
+      m.keyWrong.push(q.id);
+    }
   });
 
   const total = questions.length;
@@ -72,13 +80,10 @@ export function score(questions, responses) {
 
   Object.values(byModule).forEach((m) => {
     m.percent = Math.round((m.correct / m.total) * 100);
+    m.passed = m.correct / m.total >= PASS_PERCENT / 100 && m.keyWrong.length === 0;
   });
 
-  // The stricter reading of the council's rule: every module has to clear the
-  // pass mark on its own, not just the paper as a whole.
-  const everyModulePassed = Object.values(byModule).every(
-    (m) => m.correct / m.total >= PASS_PERCENT / 100,
-  );
+  const modules = Object.values(byModule);
 
   return {
     total,
@@ -86,7 +91,9 @@ export function score(questions, responses) {
     percent,
     keyWrong,
     byModule,
-    passed: percent >= PASS_PERCENT && everyModulePassed && keyWrong.length === 0,
+    moduleCount: modules.length,
+    passedModules: modules.filter((m) => m.passed).length,
+    passed: modules.length > 0 && modules.every((m) => m.passed),
   };
 }
 

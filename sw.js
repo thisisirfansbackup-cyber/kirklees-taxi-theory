@@ -1,4 +1,4 @@
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = `ktt-${VERSION}`;
 
 const ASSETS = [
@@ -66,17 +66,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Everything else: cache first, refreshed in the background.
+  // Everything else: serve the cached copy, and quietly fetch a fresh one so a
+  // missed version bump heals itself on the next load.
   event.respondWith(
     caches.match(request).then((hit) => {
-      if (hit) return hit;
-      return fetch(request).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
-        }
-        return res;
-      });
+      const refresh = fetch(request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => hit || Response.error());
+
+      return hit || refresh;
     }),
   );
 });

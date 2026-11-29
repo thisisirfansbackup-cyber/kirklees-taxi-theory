@@ -289,16 +289,16 @@ export const safeguarding = [
   {
     id: 'saf-22',
     key: false,
-    q: 'Which of these is forbidden for a driver under the code of conduct?',
+    q: 'Which of these is allowed when you are working with a passenger?',
     options: [
       'Touching a passenger inappropriately',
       'Making sexualised or discriminatory comments',
-      'Behaving in a way that intimidates a passenger',
-      'All of these',
+      'Behaving in a way that intimidates them',
+      'Asking whether they need help',
     ],
     answer: 3,
     explain:
-      'The code lists all three: no inappropriate touching, no offensive or sexualised language, and nothing that makes a passenger feel intimidated or threatened.',
+      'The code forbids inappropriate touching, offensive or sexualised language, and anything that makes a passenger feel intimidated. Asking whether help is needed is exactly what it requires.',
     source: 'CODE',
   },
   {

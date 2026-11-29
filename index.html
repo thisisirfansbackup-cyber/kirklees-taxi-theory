@@ -30,7 +30,7 @@
     <section id="screen-home" class="stack" aria-labelledby="home-title">
       <div class="card stack">
         <p class="kicker">Today</p>
-        <h1 id="home-title">Ready when you are</h1>
+        <h1 id="home-title" tabindex="-1">Ready when you are</h1>
         <p class="lede" id="home-note">Twenty questions, one at a time, with the reason after each one.</p>
         <div class="bar" aria-hidden="true"><i id="home-bar" style="width:0%"></i></div>
         <p class="small" id="home-stat"></p>
@@ -49,7 +49,7 @@
     <section id="screen-setup" class="stack" hidden aria-labelledby="setup-title">
       <div class="card stack">
         <p class="kicker">First things first</p>
-        <h1 id="setup-title">When is your test?</h1>
+        <h1 id="setup-title" tabindex="-1">When is your test?</h1>
         <p class="lede">I use the date to work out which module to put in front of you today. It stays on this phone and is never sent anywhere.</p>
         <div class="field">
           <label for="test-date">Test date</label>
@@ -69,7 +69,7 @@
         </div>
         <div class="bar" aria-hidden="true"><i id="drill-bar" style="width:0%"></i></div>
       </div>
-      <p class="qtext" id="drill-q"></p>
+      <p class="qtext" id="drill-q" tabindex="-1"></p>
       <div class="options" id="drill-options" role="group" aria-labelledby="drill-q"></div>
       <div id="drill-feedback" aria-live="polite"></div>
       <div class="bottom">
@@ -87,7 +87,7 @@
         </div>
         <div class="bar" aria-hidden="true"><i id="mock-bar" style="width:0%"></i></div>
       </div>
-      <p class="qtext" id="mock-q"></p>
+      <p class="qtext" id="mock-q" tabindex="-1"></p>
       <div class="options" id="mock-options" role="group" aria-labelledby="mock-q"></div>
       <p class="small" id="mock-hint">No answers until the end. That is how the real paper works.</p>
       <div class="bottom">
@@ -97,7 +97,8 @@
     </section>
 
     <!-- ---------------- result ---------------- -->
-    <section id="screen-result" class="stack" hidden aria-labelledby="res-score">
+    <section id="screen-result" class="stack" hidden aria-labelledby="res-heading">
+      <h2 id="res-heading" class="sr-only"></h2>
       <div class="card stack">
         <div class="spread">
           <span class="verdict-big" id="res-verdict">Pass</span>
@@ -117,7 +118,7 @@
     <section id="screen-review" class="stack" hidden aria-labelledby="review-title">
       <div>
         <p class="kicker">Every question, with the reason</p>
-        <h1 id="review-title">The answers</h1>
+        <h1 id="review-title" tabindex="-1">The answers</h1>
       </div>
       <div class="stack" id="review-list"></div>
       <button class="btn btn-primary btn-block" id="review-home">Back to start</button>
@@ -127,7 +128,7 @@
     <section id="screen-progress" class="stack" hidden aria-labelledby="progress-title">
       <div>
         <p class="kicker">Where you stand</p>
-        <h1 id="progress-title">Progress</h1>
+        <h1 id="progress-title" tabindex="-1">Progress</h1>
       </div>
       <div class="card stack" id="progress-summary"></div>
       <div class="card stack" id="progress-modules"></div>

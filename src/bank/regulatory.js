@@ -35,7 +35,8 @@ export const regulatory = [
     q: 'Which Act deals with obstruction of the highway?',
     options: ['Highways Act 1980', 'Town Police Clauses Act 1847', 'Transport Act 1985', 'Equality Act 2010'],
     answer: 0,
-    explain: 'The Highways Act 1980 is the third Act named in the regulatory framework module.',
+    explain:
+      'The Highways Act 1980 deals with the highway itself: obstruction, street works and the duties of highway authorities.',
     source: 'WY',
   },
   {
@@ -96,14 +97,14 @@ export const regulatory = [
     key: true,
     q: 'What must a Kirklees private hire vehicle show on the top panel of both front doors?',
     options: [
-      'The operator name and phone number only',
-      'ADVANCED BOOKINGS ONLY',
-      'TAXI',
+      "Kirklees Council's official door sign",
+      'A roof sign with the operator name',
+      'The word TAXI',
       'The driver badge number',
     ],
-    answer: 1,
+    answer: 0,
     explain:
-      'The Kirklees door sign reads ADVANCED BOOKINGS ONLY. A private hire vehicle must not carry a roof sign or the words taxi, cab or for hire.',
+      'The official door sign is produced in house by the licensing service and fixed to the top panel of both front doors. A private hire vehicle must not carry a roof sign or the words taxi, cab or for hire.',
     source: 'POLICY',
   },
   {
