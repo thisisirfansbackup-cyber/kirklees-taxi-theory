@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kirklees taxi theory — practice</title>
+<meta name="description" content="Practice questions for the Kirklees Council taxi driver theory test: regulatory framework, professional standards, safeguarding, equalities and disability.">
+<meta name="theme-color" content="#1f5f4e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Taxi theory">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="brand">Kirklees taxi theory</span>
+    <div class="top-right">
+      <span class="pill" id="countdown" hidden></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ---------------- home ---------------- -->
+    <section id="screen-home" class="stack" aria-labelledby="home-title">
+      <div class="card stack">
+        <p class="kicker">Today</p>
+        <h1 id="home-title">Ready when you are</h1>
+        <p class="lede" id="home-note">Twenty questions, one at a time, with the reason after each one.</p>
+        <div class="bar" aria-hidden="true"><i id="home-bar" style="width:0%"></i></div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="go-drill">Practise 20 questions</button>
+      <button class="btn btn-block" id="go-mock">Mock exam · 40 questions</button>
+
+      <p class="kicker" style="margin-top:0.4rem">One module at a time</p>
+      <div class="chips" id="module-chips"></div>
+
+      <button class="btn-quiet btn" id="go-progress">Progress</button>
+    </section>
+
+    <!-- ---------------- setup ---------------- -->
+    <section id="screen-setup" class="stack" hidden aria-labelledby="setup-title">
+      <div class="card stack">
+        <p class="kicker">First things first</p>
+        <h1 id="setup-title">When is your test?</h1>
+        <p class="lede">I use the date to work out which module to put in front of you today. It stays on this phone and is never sent anywhere.</p>
+        <div class="field">
+          <label for="test-date">Test date</label>
+          <input type="date" id="test-date">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="save-date">Save the date</button>
+      <button class="btn btn-quiet" id="skip-date">I don't know yet</button>
+    </section>
+
+    <!-- ---------------- drill ---------------- -->
+    <section id="screen-drill" class="stack" hidden aria-labelledby="drill-q">
+      <div>
+        <div class="qmeta">
+          <span id="drill-count">Question 1 of 20</span>
+          <span id="drill-score">0 right</span>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="drill-bar" style="width:0%"></i></div>
+      </div>
+      <p class="qtext" id="drill-q"></p>
+      <div class="options" id="drill-options" role="group" aria-labelledby="drill-q"></div>
+      <div id="drill-feedback" aria-live="polite"></div>
+      <div class="bottom">
+        <button class="btn btn-primary btn-block" id="drill-next" hidden>Next question</button>
+        <button class="btn-quiet btn" id="drill-quit">Leave this session</button>
+      </div>
+    </section>
+
+    <!-- ---------------- mock ---------------- -->
+    <section id="screen-mock" class="stack" hidden aria-labelledby="mock-q">
+      <div>
+        <div class="qmeta">
+          <span id="mock-count">Question 1 of 40</span>
+          <span id="mock-clock">0:00</span>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="mock-bar" style="width:0%"></i></div>
+      </div>
+      <p class="qtext" id="mock-q"></p>
+      <div class="options" id="mock-options" role="group" aria-labelledby="mock-q"></div>
+      <p class="small" id="mock-hint">No answers until the end. That is how the real paper works.</p>
+      <div class="bottom">
+        <button class="btn btn-primary btn-block" id="mock-next" disabled>Next question</button>
+        <button class="btn-quiet btn" id="mock-quit">Leave the exam</button>
+      </div>
+    </section>
+
+    <!-- ---------------- result ---------------- -->
+    <section id="screen-result" class="stack" hidden aria-labelledby="res-score">
+      <div class="card stack">
+        <div class="spread">
+          <span class="verdict-big" id="res-verdict">Pass</span>
+          <span class="small" id="res-meta"></span>
+        </div>
+        <div class="score" id="res-score">0<small>%</small></div>
+        <p class="lede" id="res-message"></p>
+      </div>
+
+      <div class="card stack" id="res-modules"></div>
+
+      <button class="btn btn-block" id="res-review">Review the answers</button>
+      <button class="btn btn-primary btn-block" id="res-home">Back to start</button>
+    </section>
+
+    <!-- ---------------- review ---------------- -->
+    <section id="screen-review" class="stack" hidden aria-labelledby="review-title">
+      <div>
+        <p class="kicker">Every question, with the reason</p>
+        <h1 id="review-title">The answers</h1>
+      </div>
+      <div class="stack" id="review-list"></div>
+      <button class="btn btn-primary btn-block" id="review-home">Back to start</button>
+    </section>
+
+    <!-- ---------------- progress ---------------- -->
+    <section id="screen-progress" class="stack" hidden aria-labelledby="progress-title">
+      <div>
+        <p class="kicker">Where you stand</p>
+        <h1 id="progress-title">Progress</h1>
+      </div>
+      <div class="card stack" id="progress-summary"></div>
+      <div class="card stack" id="progress-modules"></div>
+      <div class="card stack" id="progress-weak"></div>
+      <div class="card stack" id="progress-mocks"></div>
+      <button class="btn btn-primary btn-block" id="progress-home">Back to start</button>
+      <button class="btn-quiet btn" id="reset-progress">Forget everything on this phone</button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Unofficial study aid, built from Kirklees Council's published policy, driver conditions and the West Yorkshire training policy. The revision workbook you get when you book is the real syllabus — if this and the workbook disagree, the workbook wins.</p>
+    <p style="margin-top:0.4rem">No accounts, no tracking. Your answers stay in this browser.</p>
+    <p style="margin-top:0.4rem">On a phone: Share, then <strong>Add to Home Screen</strong>. It then opens full screen and works without a signal.</p>
+  </footer>
+</div>
+
+<noscript>
+  <p style="max-width:34rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif">
+    This practice site needs JavaScript. Please turn it on and reload.
+  </p>
+</noscript>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
