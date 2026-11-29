@@ -22,9 +22,12 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { testDate: null, progress: {}, mocks: [] };
     const parsed = JSON.parse(raw);
+    const date = typeof parsed.testDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.testDate)
+      ? parsed.testDate
+      : null;
     return {
-      testDate: parsed.testDate || null,
-      progress: parsed.progress || {},
+      testDate: date,
+      progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
       mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
     };
   } catch {
@@ -225,9 +228,15 @@ function answerDrill(chosen) {
   [...$('drill-options').children].forEach((b) => {
     const i = Number(b.dataset.i);
     b.disabled = true;
-    if (i === q.answer) b.classList.add('is-correct');
-    else if (i === chosen) b.classList.add('is-wrong');
-    else b.classList.add('is-dim');
+    if (i === q.answer) {
+      b.classList.add('is-correct');
+      b.setAttribute('aria-label', `${'ABCD'[i]} ${q.options[i]}, correct answer`);
+    } else if (i === chosen) {
+      b.classList.add('is-wrong');
+      b.setAttribute('aria-label', `${'ABCD'[i]} ${q.options[i]}, your answer, wrong`);
+    } else {
+      b.classList.add('is-dim');
+    }
   });
 
   const fb = $('drill-feedback');
@@ -349,6 +358,7 @@ function renderMock() {
     b.innerHTML = `<span class="letter">${'ABCD'[i]}</span><span class="text"></span>`;
     b.querySelector('.text').textContent = text;
     if (i === s.chosen) b.classList.add('is-chosen');
+    b.setAttribute('aria-pressed', String(i === s.chosen));
     b.addEventListener('click', () => chooseMock(i));
     box.append(b);
   });
@@ -362,7 +372,9 @@ function chooseMock(i) {
   s.chosen = i;
   s.responses[s.i] = i;
   [...$('mock-options').children].forEach((b) => {
-    b.classList.toggle('is-chosen', Number(b.dataset.i) === i);
+    const on = Number(b.dataset.i) === i;
+    b.classList.toggle('is-chosen', on);
+    b.setAttribute('aria-pressed', String(on));
   });
   $('mock-next').disabled = false;
 }
